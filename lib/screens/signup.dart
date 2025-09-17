@@ -1,4 +1,5 @@
 import 'package:attendance_tracking_app/screens/login.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class Signupscreen extends StatefulWidget {
@@ -12,6 +13,20 @@ class _SignupscreenState extends State<Signupscreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
+  Future<void> registerUser() async {
+    try {
+      final userCredentials = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
+
+      print(userCredentials);
+    } on FirebaseAuthException catch (e) {
+      print(e.message);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +124,14 @@ class _SignupscreenState extends State<Signupscreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () async {
+                      if (_passwordController.text ==
+                          _confirmPasswordController.text) {
+                        await registerUser();
+                      } else {
+                        print("Passwords do not match");
+                      }
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepOrange[400],
                       shape: RoundedRectangleBorder(
